@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { competitors } from '../lib/store';
+  import { competitors, autoSync } from '../lib/store';
   import type { CompetitorEntry } from '../lib/types';
   import { formatRp } from '../lib/currency';
   import CompetitorChart from './CompetitorChart.svelte';
@@ -17,16 +17,19 @@
     newName = '';
     newPrice = 100000;
     newQuality = 5;
+    autoSync();
   }
 
   function removeCompetitor(index: number) {
     competitors.update((list) => list.filter((_, i) => i !== index));
+    autoSync();
   }
 
   function updatePrice(index: number, val: number) {
     competitors.update((list) =>
       list.map((c, i) => (i === index ? { ...c, price: val } : c))
     );
+    autoSync();
   }
 
   function updateQuality(index: number, val: number) {
@@ -35,12 +38,14 @@
         i === index ? { ...c, qualityEst: Math.max(1, Math.min(10, val)) } : c
       )
     );
+    autoSync();
   }
 
   function updateName(index: number, name: string) {
     competitors.update((list) =>
       list.map((c, i) => (i === index ? { ...c, name } : c))
     );
+    autoSync();
   }
 </script>
 

@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Project {
+  id                  String   @id @default(uuid())
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  costData            String?  // Stored as JSON string
+  demandData          String?  // Stored as JSON string
+  optimizationWeights String?  // Stored as JSON string
+
+  alternatives        Alternative[]
+  criteria            Criterion[]
+  decisionMakers      DecisionMaker[]
+  competitors         Competitor[]
+  scores              Score[]
+  weights             Weight[]
+  scoreOverrides      ScoreOverride[]
+}
+
+model Alternative {
+  projectId String
+  id        String   // "A1", "A2", etc.
+  name      String
+  
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  scores    Score[]
+  scoreOverrides ScoreOverride[]
+
+  @@id([projectId, id])
+}
+
+model Criterion {
+  projectId String
+  id        String   // "C1", "C2", etc.
+  name      String
+  type      String   // "cost" or "benefit"
+  weight    Float
+  
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  scores    Score[]
+  weights   Weight[]
+  scoreOverrides ScoreOverride[]
+
+  @@id([projectId, id])
+}
+
+model DecisionMaker {
+  projectId String
+  id        String   // "DM1", "DM2", etc.
+  name      String
+  weight    Float
+  
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  scores    Score[]
+  weights   Weight[]
+  scoreOverrides ScoreOverride[]
+
+  @@id([projectId, id])
+}
+
+model Competitor {
+  projectId String
+  id        String
+  name      String
+  price     Float
+  
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, id])
+}
+
+model Score {
+  projectId     String
+  dmId          String
+  altId         String
+  critId        String
+  value         Float
+
+  project       Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  decisionMaker DecisionMaker @relation(fields: [projectId, dmId], references: [projectId, id], onDelete: Cascade)
+  alternative   Alternative   @relation(fields: [projectId, altId], references: [projectId, id], onDelete: Cascade)
+  criterion     Criterion     @relation(fields: [projectId, critId], references: [projectId, id], onDelete: Cascade)
+
+  @@id([projectId, dmId, altId, critId])
+}
+
+model Weight {
+  projectId     String
+  dmId          String
+  critId        String
+  value         Float
+
+  project       Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  decisionMaker DecisionMaker @relation(fields: [projectId, dmId], references: [projectId, id], onDelete: Cascade)
+  criterion     Criterion     @relation(fields: [projectId, critId], references: [projectId, id], onDelete: Cascade)
+
+  @@id([projectId, dmId, critId])
+}
+
+model ScoreOverride {
+  projectId     String
+  dmId          String
+  altId         String
+  critId        String
+  isOverridden  Boolean
+
+  project       Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  decisionMaker DecisionMaker @relation(fields: [projectId, dmId], references: [projectId, id], onDelete: Cascade)
+  alternative   Alternative   @relation(fields: [projectId, altId], references: [projectId, id], onDelete: Cascade)
+  criterion     Criterion     @relation(fields: [projectId, critId], references: [projectId, id], onDelete: Cascade)
+
+  @@id([projectId, dmId, altId, critId])
+}

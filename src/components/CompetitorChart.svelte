@@ -74,7 +74,7 @@
     const datasets: any[] = [];
 
     // Add tier bands as colored rectangles (using scatter with large radius)
-    tiers.forEach((tier, i) => {
+    tiers.forEach((tier: any, i: number) => {
       if (tier.floor > 0 && tier.ceiling > tier.floor) {
         datasets.push({
           type: 'scatter' as const,

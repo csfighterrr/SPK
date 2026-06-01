@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { activeStep, resetToDefaults, assumptions } from './lib/store';
+  import { onMount } from 'svelte';
+  import { activeStep, resetToDefaults, projectId, isCalculating, loadProject, createNewProject, syncWithServer } from './lib/store';
   import Stepper from './components/Stepper.svelte';
   import Phase0Panel from './components/Phase0Panel.svelte';
   import SetupPanel from './components/SetupPanel.svelte';
@@ -9,6 +10,22 @@
   import AssumptionsPanel from './components/AssumptionsPanel.svelte';
 
   let showAssumptions = false;
+
+  onMount(async () => {
+    const params = new URLSearchParams(window.location.search);
+    const pid = params.get('projectId');
+    let loaded = false;
+    if (pid) {
+      loaded = await loadProject(pid);
+    }
+    
+    if (!loaded) {
+      const newId = await createNewProject();
+      if (newId) {
+        window.history.replaceState({}, '', `?projectId=${newId}`);
+      }
+    }
+  });
 </script>
 
 <div class="min-h-screen bg-gray-50">
@@ -21,20 +38,24 @@
           </h1>
           <p class="text-sm text-gray-500 mt-1">
             TOPSIS & Borda Count Group Decision Support System
+            {#if $projectId}
+              <span class="ml-2 px-2 py-0.5 bg-gray-100 rounded text-xs font-mono">ID: {$projectId.substring(0,8)}...</span>
+            {/if}
           </p>
         </div>
         <div class="flex items-center gap-2">
+
           <button
             onclick={() => (showAssumptions = !showAssumptions)}
             class="px-3 py-1.5 text-sm border border-blue-300 rounded-md text-blue-600 hover:bg-blue-50"
           >
-            {showAssumptions ? 'Hide' : 'Show'} Assumptions
+            {showAssumptions ? 'Hide' : 'Show'} Asumsi
           </button>
           <button
             onclick={resetToDefaults}
             class="px-3 py-1.5 text-sm border border-gray-300 rounded-md text-gray-600 hover:bg-gray-100"
           >
-            Reset to Defaults
+            Reset
           </button>
         </div>
       </div>

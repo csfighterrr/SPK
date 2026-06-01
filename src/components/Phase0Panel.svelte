@@ -19,7 +19,7 @@
     activeStep.set(1);
   }
 
-  $: lossMaking = $pricingModel?.tiers.filter((t) => t.isLossMaking).length ?? 0;
+  $: lossMaking = $pricingModel?.tiers.filter((t: any) => t.isLossMaking).length ?? 0;
   $: fewerCompetitors = ($competitors?.length ?? 0) < 3;
   $: usingDefaultElasticity = $demandData.elasticity === -1.5;
   $: hasOverrides = ($derivedScores?.length ?? 0) > 0;

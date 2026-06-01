@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { demandData, pricingModel, costData } from '../lib/store';
+  import { demandData, pricingModel, costData, autoSync } from '../lib/store';
   import { formatRp } from '../lib/currency';
   import { computeTierDemand } from '../lib/demand';
   import DemandChart from './DemandChart.svelte';
@@ -18,6 +18,7 @@
     const val = parseFloat((e.target as HTMLInputElement).value);
     if (!isNaN(val)) {
       demandData.update((dd) => ({ ...dd, elasticity: val }));
+      autoSync();
     }
   }
 
@@ -25,6 +26,7 @@
     const val = parseInt((e.target as HTMLInputElement).value);
     if (!isNaN(val) && val > 0) {
       demandData.update((dd) => ({ ...dd, referencePrice: val }));
+      autoSync();
     }
   }
 
@@ -32,6 +34,7 @@
     const val = parseInt((e.target as HTMLInputElement).value);
     if (!isNaN(val) && val >= 0) {
       demandData.update((dd) => ({ ...dd, referenceVolume: val }));
+      autoSync();
     }
   }
 

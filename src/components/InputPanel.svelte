@@ -6,7 +6,8 @@
     weights,
     scores,
     activeStep,
-    gdssResult
+    gdssResult,
+    syncWithServer
   } from '../lib/store';
   import { validateWeights, normalizeWeights, validateScores } from '../lib/validation';
   import DMTabPanel from './DMTabPanel.svelte';
@@ -14,10 +15,6 @@
   let activeTabIndex = 0;
   $: dms = $decisionMakers;
   $: activeDM = dms[activeTabIndex];
-
-  function goToResults() {
-    activeStep.set(3);
-  }
 
   function goBackToSetup() {
     activeStep.set(1);
@@ -113,7 +110,7 @@
   <div class="flex justify-between">
     <div></div>
     <button
-      onclick={goToResults}
+      onclick={() => syncWithServer()}
       disabled={invalidDMs.length > 0 || scoreErrors.length > 0}
       class="px-6 py-2.5 bg-green-600 text-white rounded-md font-medium hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
     >

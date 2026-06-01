@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { costData, pricingModel, pricingModel as pm } from '../lib/store';
+  import { costData, pricingModel, pricingModel as pm, autoSync } from '../lib/store';
   import { formatRp } from '../lib/currency';
   import TierTable from './TierTable.svelte';
 
@@ -19,6 +19,7 @@
     const val = parseFloat((e.target as HTMLInputElement).value);
     if (!isNaN(val) && val >= 0) {
       costData.update((cd) => ({ ...cd, unitCost: val }));
+      autoSync();
     }
   }
 
@@ -26,6 +27,7 @@
     const val = parseFloat((e.target as HTMLInputElement).value);
     if (!isNaN(val) && val >= 0) {
       costData.update((cd) => ({ ...cd, fixedCostMonthly: val }));
+      autoSync();
     }
   }
 
@@ -33,6 +35,7 @@
     const val = parseInt((e.target as HTMLInputElement).value);
     if (!isNaN(val) && val >= 1) {
       costData.update((cd) => ({ ...cd, minVolumeEst: val }));
+      autoSync();
     }
   }
 
@@ -44,6 +47,7 @@
         newMargins[index] = pct;
         return { ...cd, targetMargins: newMargins };
       });
+      autoSync();
     }
   }
 

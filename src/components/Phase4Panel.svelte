@@ -7,7 +7,8 @@
     demandData,
     costData,
     optimizationWeights,
-    alternatives
+    alternatives,
+    autoSync
   } from '../lib/store';
   import { formatRp } from '../lib/currency';
   import { estimateVolume, computeRevenue, computeGrossProfit } from '../lib/demand';
@@ -26,19 +27,22 @@
       if (goal === 'maximize_revenue') return { ...ow, goal, profitWeight: 0, revenueWeight: 1 };
       return { ...ow, goal };
     });
+    autoSync();
   }
 
   function updateProfitWeight(e: Event) {
     const val = parseFloat((e.target as HTMLInputElement).value);
     if (!isNaN(val) && val >= 0 && val <= 1) {
-      optimizationWeights.update((ow) => ({ ...ow, profitWeight: val }));
+      optimizationWeights.update((ow) => ({ ...ow, profitWeight: val, revenueWeight: 1 - val }));
+      autoSync();
     }
   }
 
   function updateRevenueWeight(e: Event) {
     const val = parseFloat((e.target as HTMLInputElement).value);
     if (!isNaN(val) && val >= 0 && val <= 1) {
-      optimizationWeights.update((ow) => ({ ...ow, revenueWeight: val }));
+      optimizationWeights.update((ow) => ({ ...ow, revenueWeight: val, profitWeight: 1 - val }));
+      autoSync();
     }
   }
 
