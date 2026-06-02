@@ -79,6 +79,9 @@ export function competitivenessScore(
   tiers: TierBoundary[],
   marketMean: number
 ): number[] {
+  if (marketMean <= 0) {
+    return tiers.map((t) => (t.midpoint > 0 ? 1e6 / t.midpoint : 0));
+  }
   return tiers.map((t) => {
     const diff = Math.abs(t.midpoint - marketMean);
     if (diff < 0.01) return 1e6;

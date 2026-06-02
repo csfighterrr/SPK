@@ -17,6 +17,9 @@ export function r4(value: number): number {
 
 /** Format a number to 4 decimal places as string */
 export function fmt4(value: number): string {
+  if (Math.abs(value) < 0.0001 && value !== 0) {
+    return value.toExponential(4);
+  }
   return value.toFixed(4);
 }
 
